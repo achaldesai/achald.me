@@ -74,6 +74,7 @@ export default function ResumePage() {
               <div className="flex flex-wrap items-baseline justify-between gap-x-6">
                 <h3 className="type-heading">
                   {job.title}, {job.company}
+                  {job.formerly && ` (formerly ${job.formerly})`}
                   {job.employer && ` (${job.employer})`}
                 </h3>
                 <p className="type-small text-muted-foreground">

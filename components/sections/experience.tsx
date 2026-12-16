@@ -23,6 +23,7 @@ export function Experience() {
                 <p className="mt-1">{job.title}</p>
                 <p className="type-small mt-1 text-muted-foreground">
                   {job.start} to {job.end === "Present" ? "now" : job.end}
+                  {job.formerly && <span className="block">Formerly {job.formerly}</span>}
                   {job.employer && <span className="block">{job.employer}</span>}
                   {job.location && <span className="block">{job.location}</span>}
                 </p>

@@ -11,7 +11,7 @@ export const profile = {
   location: "Mumbai, India",
   headline: "Achal Desai builds backends that hold up when things break.",
   positioning:
-    "Senior backend engineer in Mumbai with 6+ years in production. I work mostly with Node.js, TypeScript, Kafka, MongoDB and AWS. Now at LTIMindtree, on services for a system that supports 2M+ real estate professionals. Before that, the only backend engineer on a SaaS platform that grew from nothing to 50,000+ users.",
+    "Senior backend engineer in Mumbai with 6+ years in production. I work mostly with Node.js, TypeScript, Kafka, MongoDB and AWS. Now at LTM (formerly LTIMindtree), on services for a system that supports 2M+ real estate professionals. Before that, the only backend engineer on a SaaS platform that grew from nothing to 50,000+ users.",
   email: "achald123@gmail.com",
   linkedin: "https://linkedin.com/in/achal-desai/",
   github: "https://github.com/achaldesai",
@@ -84,6 +84,8 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
 export type ExperienceEntry = {
   company: string;
   title: string;
+  /** The company's previous name, if people may still know it by that. */
+  formerly?: string;
   /** Legal employer, when it differs from the product name. */
   employer?: string;
   location?: string;
@@ -98,7 +100,8 @@ export type ExperienceEntry = {
 
 export const experience: ExperienceEntry[] = [
   {
-    company: "LTIMindtree",
+    company: "LTM",
+    formerly: "LTIMindtree",
     title: "Senior Software Engineer",
     location: "Mumbai",
     start: "Jan 2024",

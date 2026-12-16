@@ -28,7 +28,7 @@ export function GET() {
       ],
     },
     work: experience.map((job) => ({
-      name: job.employer ? `${job.company} (${job.employer})` : job.company,
+      name: [job.company, job.formerly && `(formerly ${job.formerly})`, job.employer && `(${job.employer})`].filter(Boolean).join(" "),
       position: job.title,
       location: job.location,
       startDate: isoMonth(job.start),
