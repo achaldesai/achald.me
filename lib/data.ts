@@ -11,7 +11,7 @@ export const profile = {
   location: "Mumbai, India",
   headline: "Achal Desai builds backends that hold up when things break.",
   positioning:
-    "Senior backend engineer in Mumbai with 6+ years in production. I work mostly with Node.js, TypeScript, Kafka, MongoDB and AWS. Now at LTIMindtree, on services for a system that supports 2M+ agents. Before that, the only backend engineer on a SaaS platform that grew from nothing to 50,000+ users.",
+    "Senior backend engineer in Mumbai with 6+ years in production. I work mostly with Node.js, TypeScript, Kafka, MongoDB and AWS. Now at LTIMindtree, on services for a system that supports 2M+ real estate professionals. Before that, the only backend engineer on a SaaS platform that grew from nothing to 50,000+ users.",
   email: "achald123@gmail.com",
   linkedin: "https://linkedin.com/in/achal-desai/",
   github: "https://github.com/achaldesai",
@@ -68,7 +68,7 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
       { name: "Kubernetes" },
       { name: "Docker" },
       { name: "GitLab CI/CD" },
-      { name: "Infrastructure as code" },
+      { name: "Infrastructure as code (AWS CDK)" },
       { name: "Datadog" },
     ],
   },
@@ -105,13 +105,13 @@ export const experience: ExperienceEntry[] = [
     end: "Present",
     summary: "Node.js microservices and event-driven workflows on AWS.",
     metrics: [
-      { value: "2M+", label: "agents supported" },
+      { value: "2M+", label: "real estate professionals" },
       { value: "99.9%", label: "uptime" },
       { value: "20%", label: "lower API latency" },
       { value: "15%", label: "less time to resolve incidents" },
     ],
     bullets: [
-      "Architected and run Node.js microservices for a high-concurrency system supporting 2M+ agents, keeping 99.9% uptime through better API contracts and horizontal scaling.",
+      "Architected and run Node.js microservices for a high-concurrency system supporting 2M+ real estate professionals, keeping 99.9% uptime through better API contracts and horizontal scaling.",
       "Built serverless workflows on AWS Lambda, SQS and Kafka for asynchronous data exchange, which decoupled services and made real-time analytics more fault tolerant.",
       "Cut end-to-end API latency by 20% by optimizing MongoDB aggregation pipelines, adding Redis caching and refining how high-volume operational data is read.",
       "Own the CI/CD lifecycle on GitLab and AWS (EKS, CloudWatch). Automated monitoring and alerting brought incident resolution time (MTTR) down by 15%.",
