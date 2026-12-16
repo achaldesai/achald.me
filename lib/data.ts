@@ -27,6 +27,7 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
       { name: "TypeScript", core: true },
       { name: "Node.js", core: true },
       { name: "JavaScript" },
+      { name: "Go (personal projects)" },
     ],
   },
   {
@@ -55,7 +56,7 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
     items: [
       { name: "MongoDB", core: true },
       { name: "Redis", core: true },
-      { name: "PostgreSQL" },
+      { name: "PostgreSQL (fundamentals)" },
       { name: "MySQL" },
       { name: "Firebase" },
     ],
@@ -64,6 +65,7 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
     label: "Cloud and delivery",
     items: [
       { name: "AWS (EKS, API Gateway, S3, CloudWatch)", core: true },
+      { name: "Kubernetes" },
       { name: "Docker" },
       { name: "GitLab CI/CD" },
       { name: "Infrastructure as code" },
@@ -125,16 +127,25 @@ export const experience: ExperienceEntry[] = [
     summary: "A direct-to-consumer SaaS platform, taken from first design to production.",
     metrics: [
       { value: "0 to 50,000+", label: "production users" },
+      { value: "100+", label: "REST API endpoints" },
       { value: "1", label: "backend engineer: me" },
     ],
     bullets: [
       "Designed, built and scaled the whole backend on Node.js, Express and MongoDB as the only backend engineer.",
-      "Built the core REST APIs and integrated an in-house SMPP SMS gateway, the WhatsApp Business API, Firebase in-app messaging and major payment processors.",
+      "Designed 100+ REST API endpoints across two API versions, covering users, products, orders, suppliers, couriers and payments.",
+      "Integrated an in-house SMPP SMS gateway, the WhatsApp Business API, Firebase in-app messaging and major payment processors.",
       "Shipped features end to end, pairing high-throughput backend workflows with Angular dashboards for real-time e-commerce and campaign tracking.",
       "Ran every production deployment, with logging, monitoring and automated pipelines for high availability and fast recovery.",
     ],
   },
 ];
+
+export const education = {
+  degree: "Bachelor of Engineering (B.E.), Information Technology",
+  school: "Gujarat Technological University",
+  start: "2017",
+  end: "2021",
+};
 
 // Links into the trading service are pinned to a commit so they keep pointing
 // at the code described here.

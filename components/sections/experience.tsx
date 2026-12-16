@@ -1,4 +1,4 @@
-import { experience } from "@/lib/data";
+import { education, experience } from "@/lib/data";
 
 export function Experience() {
   return (
@@ -48,6 +48,15 @@ export function Experience() {
             </li>
           ))}
         </ol>
+        <div className="mt-16 grid gap-x-12 gap-y-1 pl-10 lg:grid-cols-[17rem_1fr] lg:pl-14">
+          <h3 className="type-heading">Education</h3>
+          <div>
+            <p>{education.degree}</p>
+            <p className="type-small mt-1 text-muted-foreground">
+              {education.school}, {education.start} to {education.end}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

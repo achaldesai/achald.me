@@ -3,7 +3,7 @@ import { LinkButton } from "@/components/link-button";
 import { PrintButton } from "@/components/print-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { experience, interpreter, profile, skillGroups, tradingService } from "@/lib/data";
+import { education, experience, interpreter, profile, skillGroups, tradingService } from "@/lib/data";
 
 const title = `Resume of ${profile.name}, ${profile.roleTarget}`;
 const description = `${profile.roleTarget} in ${profile.location}. Experience, skills and projects, with a PDF to download.`;
@@ -111,6 +111,16 @@ export default function ResumePage() {
             </article>
           ))}
         </ResumeSection>
+
+        <ResumeSection title="Education">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h3 className="font-semibold">{education.degree}</h3>
+            <p className="type-small text-muted-foreground">
+              {education.start} to {education.end}
+            </p>
+          </div>
+          <p>{education.school}</p>
+        </ResumeSection>
       </main>
       <SiteFooter />
     </>
@@ -119,8 +129,8 @@ export default function ResumePage() {
 
 function ResumeSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10 border-t-2 border-border pt-6 print:mt-3 print:pt-2">
-      <h2 className="mb-5 text-[1.625rem] leading-tight font-semibold font-stretch-[110%] print:mb-1.5 print:text-[13pt]">
+    <section className="mt-10 border-t-2 border-border pt-6 print:mt-2.5 print:pt-1.5">
+      <h2 className="mb-5 text-[1.625rem] leading-tight font-semibold font-stretch-[110%] print:mb-1 print:text-[12.5pt]">
         {title}
       </h2>
       {children}

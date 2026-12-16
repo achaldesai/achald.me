@@ -1,4 +1,4 @@
-import { experience, interpreter, profile, skillGroups, site, tradingService } from "@/lib/data";
+import { education, experience, interpreter, profile, skillGroups, site, tradingService } from "@/lib/data";
 
 // The resume in the JSON Resume format (jsonresume.org), built from lib/data.ts.
 export const dynamic = "force-static";
@@ -36,6 +36,15 @@ export function GET() {
       summary: job.summary,
       highlights: job.bullets,
     })),
+    education: [
+      {
+        institution: education.school,
+        studyType: "Bachelor of Engineering",
+        area: "Information Technology",
+        startDate: education.start,
+        endDate: education.end,
+      },
+    ],
     skills: skillGroups.map((group) => ({
       name: group.label,
       keywords: group.items.map((item) => item.name),

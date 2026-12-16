@@ -8,7 +8,7 @@ import { Interpreter } from "@/components/sections/interpreter";
 import { LiveModel } from "@/components/sections/live-model";
 import { Skills } from "@/components/sections/skills";
 import { TradingService } from "@/components/sections/trading-service";
-import { experience, profile, site, skillGroups } from "@/lib/data";
+import { education, experience, profile, site, skillGroups } from "@/lib/data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -24,6 +24,7 @@ const jsonLd = {
     email: `mailto:${profile.email}`,
     address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
     sameAs: [profile.linkedin, profile.github],
+    alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
     worksFor: { "@type": "Organization", name: experience[0].company },
     knowsAbout: skillGroups.flatMap((group) =>
       group.items.filter((item) => item.core).map((item) => item.name),
