@@ -27,7 +27,7 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
       { name: "TypeScript", core: true },
       { name: "Node.js", core: true },
       { name: "JavaScript" },
-      { name: "Go (personal projects)" },
+      { name: "Go and Python (personal projects)" },
     ],
   },
   {
@@ -220,6 +220,11 @@ export const interpreter = {
 };
 
 export const otherProjects = [
+  {
+    title: "AI coding agent",
+    description: "A command-line agent in Python that uses Gemini function calling to read, write and run code until a task is done.",
+    link: "https://github.com/achaldesai/boot-llm-bot",
+  },
   {
     title: "lightBulb",
     description: "A web page that controls a Philips WiZ smart bulb through the Samsung SmartThings API.",

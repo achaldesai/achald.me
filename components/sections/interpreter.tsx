@@ -16,15 +16,17 @@ export function Interpreter() {
               Read the code
             </a>
           </p>
-          {otherProjects.map((project) => (
-            <p key={project.link} className="type-small mt-10 max-w-[34rem] text-muted-foreground">
-              Also on GitHub:{" "}
-              <a href={project.link} className="text-link text-foreground">
-                {project.title}
-              </a>
-              . {project.description}
-            </p>
-          ))}
+          <h3 className="type-small mt-10 text-muted-foreground">Also on GitHub</h3>
+          <ul className="type-small mt-2 grid max-w-[34rem] gap-3 text-muted-foreground">
+            {otherProjects.map((project) => (
+              <li key={project.link}>
+                <a href={project.link} className="text-link text-foreground">
+                  {project.title}
+                </a>
+                . {project.description}
+              </li>
+            ))}
+          </ul>
         </div>
         <Repl />
       </div>

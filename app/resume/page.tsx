@@ -3,7 +3,7 @@ import { LinkButton } from "@/components/link-button";
 import { PrintButton } from "@/components/print-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { education, experience, interpreter, profile, skillGroups, tradingService } from "@/lib/data";
+import { education, experience, interpreter, otherProjects, profile, skillGroups, tradingService } from "@/lib/data";
 
 const title = `Resume of ${profile.name}, ${profile.roleTarget}`;
 const description = `${profile.roleTarget} in ${profile.location}. Experience, skills and projects, with a PDF to download.`;
@@ -27,6 +27,7 @@ const projects = [
     description:
       "TypeScript backend for trading Indian equities, with live prices over WebSocket, risk limits, automatic stop-losses, backtesting and 396 passing tests.",
   },
+  { title: otherProjects[0].title, repo: otherProjects[0].link, description: otherProjects[0].description },
   { title: interpreter.title, repo: interpreter.repo, description: interpreter.description },
 ];
 
@@ -101,7 +102,7 @@ export default function ResumePage() {
 
         <ResumeSection title="Projects">
           {projects.map((project) => (
-            <article key={project.repo} className="mt-5 first:mt-0 print:mt-2">
+            <article key={project.repo} className="mt-5 first:mt-0 print:mt-1">
               <h3 className="font-semibold">
                 <a href={project.repo} className="text-link">
                   {project.title}
@@ -114,12 +115,13 @@ export default function ResumePage() {
 
         <ResumeSection title="Education">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <h3 className="font-semibold">{education.degree}</h3>
+            <div>
+              <h3 className="inline font-semibold">{education.degree}</h3>, {education.school}
+            </div>
             <p className="type-small text-muted-foreground">
               {education.start} to {education.end}
             </p>
           </div>
-          <p>{education.school}</p>
         </ResumeSection>
       </main>
       <SiteFooter />

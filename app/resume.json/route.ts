@@ -1,4 +1,4 @@
-import { education, experience, interpreter, profile, skillGroups, site, tradingService } from "@/lib/data";
+import { education, experience, interpreter, otherProjects, profile, skillGroups, site, tradingService } from "@/lib/data";
 
 // The resume in the JSON Resume format (jsonresume.org), built from lib/data.ts.
 export const dynamic = "force-static";
@@ -49,10 +49,9 @@ export function GET() {
       name: group.label,
       keywords: group.items.map((item) => item.name),
     })),
-    projects: [tradingService, interpreter].map((project) => ({
-      name: project.title,
-      description: project.description,
-      url: project.repo,
-    })),
+    projects: [
+      ...[tradingService, interpreter].map(({ title, description, repo }) => ({ name: title, description, url: repo })),
+      ...otherProjects.map(({ title, description, link }) => ({ name: title, description, url: link })),
+    ],
   });
 }
