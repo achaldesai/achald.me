@@ -3,19 +3,28 @@
 // The rules were checked against the code at the commit pinned in lib/data.ts:
 //   - FeedHealthMonitor: checks every 10s, stops trading once the newest price
 //     is more than 30s old, restarts it when prices return.
-//   - ZerodhaBroker.placeOrder: with no session, every order is refused at once.
-//   - RiskManager: while its circuit breaker is on, rejects everything except
-//     stop-loss and panic-sell orders. Visitors trip it by hand here, because
-//     the service doesn't feed it the day's losses yet. Don't claim it does.
-//   - StopLossMonitor: a fixed stop 3% below the average buy price. If the
-//     order is refused, the stop stays and fires again on the next price below it.
+//   - TradingEngine.evaluate: if it can't log in to the broker, the strategy is
+//     skipped. Orders already on their way are refused.
+//   - DailyLossMonitor and RiskManager: today's realized and unrealized P&L is
+//     checked every 5s and before each order. Past the limit, everything except
+//     stop-loss and panic-sell orders is rejected until midnight IST.
+//   - StopLossMonitor: a fixed stop 3% below the average buy price. It calls off
+//     a strategy's open sell before selling, and if its own order fails it stays
+//     armed and tries again 10s later.
+//   - TradingEngine: only one open sell per stock.
+//
+// Simplified: the broker comes back at once, while the service waits up to 30s
+// between login attempts.
 //
 // Prices and orders are made up. Nothing here touches React or the DOM.
 
 export const RULES = {
   staleAfterSeconds: 30,
   checkEverySeconds: 10,
+  maxDailyLoss: 5000,
+  checkLossEverySeconds: 5,
   stopLossPercent: 3,
+  retryStopAfterSeconds: 10,
 } as const;
 
 /** Simulated seconds per real second. */
@@ -26,7 +35,8 @@ const TICK_EVERY = 1; // real seconds
 const SIGNAL_EVERY = 2.8; // real seconds
 const LEG_SECONDS = 0.85;
 const FADE_SECONDS = 1.4;
-const SESSION_START = 10 * 3600 + 15 * 60; // 10:15:00
+const FIRST_DAY_START = 10 * 3600 + 15 * 60; // 10:15:00
+const NEXT_DAY_START = 9 * 3600 + 15 * 60; // 09:15:00, when the exchange opens
 
 /**
  * Both tracks are a list of nodes, and a token's position is a float index
@@ -74,6 +84,7 @@ export type Snapshot = {
   brokerUp: boolean;
   tradingOn: boolean;
   limitHit: boolean;
+  lossToday: number;
   shares: number;
   stopPrice: number | null;
   status: StatusKey;
@@ -91,7 +102,10 @@ export class TradingSimulator {
   private nextTickAt = 0.4;
   private nextSignalAt = 1.2;
   private nextCheckAt = RULES.checkEverySeconds / CLOCK_SPEED;
+  private nextLossCheckAt = RULES.checkLossEverySeconds / CLOCK_SPEED;
   private nextId = 1;
+  private dayStartedAt = 0;
+  private dayStartClock = FIRST_DAY_START;
 
   private marketPrice = 1400; // what the market is doing
   private anchor = 1400; // the level it wanders around
@@ -102,9 +116,13 @@ export class TradingSimulator {
   private limitHit = false;
   private shares = 20;
   private averageEntry = 1400;
+  private realizedToday = 0;
+  private dayBasis = 1400; // per share: today's cost, or yesterday's close
   private stopPrice: number | null = 1358;
   private stopFiredAt = -Infinity;
   private stopFailed = false;
+  private stopRetryAt = 0;
+  private skipLogged = false;
 
   private log: LogEntry[] = [];
   private listeners = new Set<() => void>();
@@ -146,16 +164,28 @@ export class TradingSimulator {
       this.stopFailed = false;
       this.write("Broker reconnected", "good");
     } else {
+      this.skipLogged = false;
       this.write("Broker connection lost", "bad");
     }
     this.publish();
   }
 
-  setLossLimit(hit: boolean) {
-    if (hit === this.limitHit) return;
-    this.limitHit = hit;
-    if (hit) this.write("Loss limit tripped, circuit breaker on", "bad");
-    else this.write("Loss limit reset", "good");
+  /** Puts today just past the limit. The next loss check does the rest. */
+  loseToday() {
+    if (this.limitHit) return;
+    const loss = RULES.maxDailyLoss + 250;
+    this.realizedToday = -loss - this.unrealizedToday();
+    this.write(`Today's losses reached ${rupees(loss)}`, "bad");
+    this.publish();
+  }
+
+  startNewDay() {
+    this.limitHit = false;
+    this.realizedToday = 0;
+    this.dayBasis = this.price;
+    this.dayStartedAt = this.real;
+    this.dayStartClock = NEXT_DAY_START;
+    this.write("New day: loss limit reset", "good");
     this.publish();
   }
 
@@ -186,6 +216,10 @@ export class TradingSimulator {
     if (this.real >= this.nextCheckAt) {
       this.nextCheckAt = this.real + RULES.checkEverySeconds / CLOCK_SPEED;
       changed = this.checkFeed() || changed;
+    }
+    if (this.real >= this.nextLossCheckAt) {
+      this.nextLossCheckAt = this.real + RULES.checkLossEverySeconds / CLOCK_SPEED;
+      changed = this.checkLoss() || changed;
     }
     changed = this.moveTokens(dt) || changed;
 
@@ -232,6 +266,22 @@ export class TradingSimulator {
     return false;
   }
 
+  private unrealizedToday() {
+    return this.shares * (this.price - this.dayBasis);
+  }
+
+  private lossToday() {
+    return Math.max(0, -(this.realizedToday + this.unrealizedToday()));
+  }
+
+  /** RiskManager.updatePnL() */
+  private checkLoss() {
+    if (this.limitHit || this.lossToday() < RULES.maxDailyLoss) return false;
+    this.limitHit = true;
+    this.write(`Daily loss limit hit: ${rupees(this.lossToday())} lost, circuit breaker on`, "bad");
+    return true;
+  }
+
   private moveTokens(dt: number) {
     let changed = false;
     for (const token of [...this.tokens]) {
@@ -258,6 +308,7 @@ export class TradingSimulator {
       if (node === "stop") this.checkStop(token.price);
       return;
     }
+    if (node === "risk") this.checkLoss();
     if (node === "risk" && this.limitHit) {
       this.reject(token);
       this.write(`${token.side} ${token.quantity} rejected: circuit breaker active`, "bad");
@@ -265,7 +316,7 @@ export class TradingSimulator {
       this.reject(token);
       if (token.kind === "stop-loss") {
         if (!this.stopFailed) {
-          this.write("Stop-loss order refused, stop stays armed", "bad");
+          this.write("Stop-loss order failed, stop stays armed", "bad");
         }
         this.stopFailed = true;
       } else {
@@ -277,10 +328,15 @@ export class TradingSimulator {
     }
   }
 
-  /** TradingEngine.evaluate() */
+  /** TradingEngine.evaluate(): fails closed when there is no broker. */
   private evaluateStrategy() {
     if (!this.tradingOn || this.real < this.nextSignalAt) return;
     this.nextSignalAt = this.real + SIGNAL_EVERY;
+    if (!this.brokerUp) {
+      if (!this.skipLogged) this.write("No broker, strategy skipped (fail-closed)", "bad");
+      this.skipLogged = true;
+      return;
+    }
     const inFlight = this.tokens.some((t) => t.kind === "stop-loss");
     if (inFlight) return;
     // Never sells out, so there is always a position for the stop-loss to protect.
@@ -288,34 +344,53 @@ export class TradingSimulator {
       this.shares >= 40 || (this.shares >= 30 && Math.random() < 0.5)
         ? "SELL"
         : "BUY";
+    if (side === "SELL" && this.openSells().length > 0) return;
     this.tokens.push(this.token("order", side, ORDER_SIZE, "main", 1));
+  }
+
+  /** The strategy's sells that aren't in the ledger yet. */
+  private openSells() {
+    return this.tokens.filter((t) => t.kind === "order" && t.side === "SELL" && t.fade === null);
   }
 
   /** StopLossMonitor.processTickForSymbol() */
   private checkStop(price: number) {
     if (this.stopPrice === null || this.shares === 0) return;
     if (price > this.stopPrice) return;
+    if (this.real < this.stopRetryAt) return;
     if (this.tokens.some((t) => t.kind === "stop-loss" && t.fade === null)) return;
+
+    // Call off the strategy's own sell, or leave out what it already sold.
+    let unsold = this.shares;
+    for (const sell of this.openSells()) {
+      if (TRACKS[sell.track].indexOf("broker") <= sell.position) {
+        unsold -= sell.quantity;
+      } else {
+        this.reject(sell);
+        this.write(`SELL ${sell.quantity} called off for the stop-loss`, "info");
+      }
+    }
+    if (unsold <= 0) return;
+
     if (!this.stopFailed) {
-      this.write(`Stop-loss triggered at ${rupees(price)}, selling ${this.shares}`, "bad");
+      this.write(`Stop-loss triggered at ${rupees(price)}, selling ${unsold}`, "bad");
     }
     this.stopFiredAt = this.real;
-    this.tokens.push(this.token("stop-loss", "SELL", this.shares, "loop", 1));
+    this.stopRetryAt = this.real + RULES.retryStopAfterSeconds / CLOCK_SPEED;
+    this.tokens.push(this.token("stop-loss", "SELL", unsold, "loop", 1));
   }
 
   private record(token: Token) {
-    let quantity = token.quantity;
+    const { quantity } = token;
     if (token.side === "BUY") {
-      const cost = this.averageEntry * this.shares + token.price * token.quantity;
-      this.shares += token.quantity;
-      this.averageEntry = cost / this.shares;
+      const held = this.shares;
+      this.shares += quantity;
+      const average = (before: number) => (before * held + this.price * quantity) / this.shares;
+      this.averageEntry = average(this.averageEntry);
+      this.dayBasis = average(this.dayBasis);
       this.stopPrice = this.averageEntry * (1 - RULES.stopLossPercent / 100);
     } else {
-      quantity = Math.min(token.quantity, this.shares);
-      if (quantity === 0) {
-        this.write(`SELL ${token.quantity} dropped: no shares left`, "info");
-        return;
-      }
+      this.realizedToday += (this.price - this.dayBasis) * quantity;
       this.shares -= quantity;
       if (this.shares === 0) this.stopPrice = null;
       if (token.kind === "stop-loss") this.stopFailed = false;
@@ -346,7 +421,7 @@ export class TradingSimulator {
   }
 
   private write(text: string, tone: Tone) {
-    const total = Math.floor(SESSION_START + this.real * CLOCK_SPEED);
+    const total = Math.floor(this.dayStartClock + (this.real - this.dayStartedAt) * CLOCK_SPEED);
     const time = [total / 3600, (total % 3600) / 60, total % 60]
       .map((n) => String(Math.floor(n)).padStart(2, "0"))
       .join(":");
@@ -370,6 +445,7 @@ export class TradingSimulator {
       brokerUp: this.brokerUp,
       tradingOn: this.tradingOn,
       limitHit: this.limitHit,
+      lossToday: this.lossToday(),
       shares: this.shares,
       stopPrice: this.stopPrice,
       status: this.status(),

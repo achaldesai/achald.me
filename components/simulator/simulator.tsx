@@ -31,31 +31,31 @@ const STATUS: Record<StatusKey, Status> = {
   },
   "feed-back": {
     title: "Prices are back",
-    body: "The next health check sees fresh prices and switches trading back on.",
+    body: "The next health check sees fresh prices and switches trading back on. If someone had pressed STOP, it would stay off.",
     source: tradingSources.feedHealth,
     file: "FeedHealthMonitor.ts",
   },
   "broker-down": {
-    title: "Orders are refused, not queued",
-    body: "With no broker session, every order fails on the spot. Nothing waits in line to go through later at an old price.",
-    source: tradingSources.broker,
-    file: "ZerodhaBroker.ts",
+    title: "No broker, no decisions",
+    body: "If the service can't log in to the broker, the strategy isn't even asked for an order. Nothing waits in line to go through later at an old price.",
+    source: tradingSources.engine,
+    file: "TradingEngine.ts",
   },
   "broker-down-stop": {
     title: "The stop-loss can't get through",
-    body: "The sell was refused, so the stop-loss stays armed. It tries again at the next price below the stop.",
+    body: "The sell didn't go through, so the stop-loss stays armed. It tries again every 10 seconds while the price is below the stop.",
     source: tradingSources.stopLoss,
     file: "StopLossMonitor.ts",
   },
   "loss-limit": {
-    title: "The loss limit is on",
-    body: "The risk check now refuses every ordinary order, even the strategy's own sells. Stop-losses still get through, because a loss limit must never trap you in a losing position. Crash the price to see it.",
+    title: "Too much lost today",
+    body: "The risk check refuses every ordinary order until midnight, even the strategy's own sells. Stop-losses still get through, because a loss limit must never trap you in a losing position. Crash the price to see it.",
     source: tradingSources.risk,
     file: "RiskManager.ts",
   },
   "loss-limit-flat": {
     title: "Out of the market",
-    body: "The stop-loss sold everything, and the risk check refuses every new order until the loss limit is reset.",
+    body: "The stop-loss sold everything, and the risk check refuses new orders until midnight. Start a new day to trade again.",
     source: tradingSources.risk,
     file: "RiskManager.ts",
   },
@@ -156,15 +156,15 @@ export function Simulator() {
         </Control>
         <Control
           broken={limitHit}
-          onClick={act(() => simulator.setLossLimit(!limitHit))}
+          onClick={act(() => (limitHit ? simulator.startNewDay() : simulator.loseToday()))}
         >
-          {limitHit ? "Reset the loss limit" : "Trip the loss limit"}
+          {limitHit ? "Start a new day" : "Lose ₹5,000 today"}
         </Control>
         <Control onClick={act(() => simulator.crashPrice())}>Crash the price</Control>
         <div className="col-span-2 flex gap-2.5 lg:ml-auto lg:gap-3">
           <PlainControl onClick={() => setPaused(!paused)}>
             {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
-            {paused ? "Resume" : "Pause"}
+            {paused ? "Play" : "Pause"}
           </PlainControl>
           <PlainControl onClick={act(() => setSimulator(new TradingSimulator()))}>Reset</PlainControl>
         </div>

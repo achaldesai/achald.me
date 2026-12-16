@@ -25,7 +25,7 @@ const projects = [
     title: "Algorithmic trading service",
     repo: tradingService.repo,
     description:
-      "TypeScript backend for trading Indian equities, with live prices over WebSocket, risk limits, automatic stop-losses, backtesting and 396 passing tests.",
+      "TypeScript backend for trading Indian equities, with live prices over WebSocket, risk limits, automatic stop-losses, backtesting and 490+ passing tests.",
   },
   { title: otherProjects[0].title, repo: otherProjects[0].link, description: otherProjects[0].description },
   { title: interpreter.title, repo: interpreter.repo, description: interpreter.description },

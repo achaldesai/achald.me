@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { type NodeName, type Snapshot, type Token } from "@/lib/simulator";
+import { RULES, type NodeName, type Snapshot, type Token } from "@/lib/simulator";
 import { cn } from "@/lib/utils";
 import { legPoints, pointAt, toPath, type BoardLayout } from "./geometry";
 
@@ -24,12 +24,14 @@ export function getReadouts(snapshot: Snapshot): Record<Exclude<NodeName, "gate"
     },
     strategy: {
       name: "Strategy",
-      value: tradingOn ? "Trading" : "Stopped",
-      bad: !tradingOn,
+      value: !tradingOn ? "Stopped" : brokerUp ? "Trading" : "Waiting for broker",
+      bad: !tradingOn || !brokerUp,
     },
     risk: {
       name: "Risk check",
-      value: limitHit ? "Blocking orders" : "Approving orders",
+      value: limitHit
+        ? "Blocking orders"
+        : `${rupees(snapshot.lossToday)} of ${rupees(RULES.maxDailyLoss)} lost today`,
       bad: limitHit,
     },
     broker: { name: "Broker", value: brokerUp ? "Connected" : "Disconnected", bad: !brokerUp },
@@ -77,8 +79,8 @@ export function Board({
   const readouts = getReadouts(snapshot);
   const segments: { from: NodeName; to: NodeName; on: boolean }[] = [
     { from: "feed", to: "strategy", on: feedUp && tradingOn },
-    { from: "strategy", to: "risk", on: tradingOn },
-    { from: "risk", to: "gate", on: tradingOn && !limitHit },
+    { from: "strategy", to: "risk", on: tradingOn && brokerUp },
+    { from: "risk", to: "gate", on: tradingOn && brokerUp && !limitHit },
     { from: "feed", to: "stop", on: feedUp },
     { from: "stop", to: "gate", on: feedUp },
     { from: "gate", to: "broker", on: brokerUp },

@@ -151,12 +151,11 @@ export const education = {
 // at the code described here.
 const TRADING_REPO = "https://github.com/achaldesai/algo-trade-app";
 const tradingSource = (path: string) =>
-  `${TRADING_REPO}/blob/e57cf3e74a480d2aac81f5510cd633232d116410/${path}`;
+  `${TRADING_REPO}/blob/c1ba24bc68e8767d010a4a67070dfc89a4f0072f/${path}`;
 
 export const tradingSources = {
   feedHealth: tradingSource("src/services/FeedHealthMonitor.ts"),
   engine: tradingSource("src/services/TradingEngine.ts"),
-  broker: tradingSource("src/brokers/ZerodhaBroker.ts"),
   risk: tradingSource("src/services/RiskManager.ts"),
   stopLoss: tradingSource("src/services/StopLossMonitor.ts"),
 };
@@ -169,7 +168,7 @@ export const tradingService = {
     "A TypeScript backend for trading Indian equities, on paper or through Zerodha. It has live prices over a WebSocket, strategies, risk limits, backtests and a dashboard. I built it on my own time, and much of it is about what happens when something goes wrong.",
   facts: [
     { label: "Built with", value: "TypeScript, Node.js, Express, LMDB, WebSockets, Docker" },
-    { label: "Tests", value: "396, all passing in CI" },
+    { label: "Tests", value: "490, all passing in CI" },
   ],
   decisions: [
     {
@@ -186,7 +185,7 @@ export const tradingService = {
     },
     {
       title: "A failed startup step stops the process",
-      body: "Startup runs in nine phases, each with a 30-second limit, and the process exits if one fails. Without a broker session it still starts, but it refuses every real order instead of quietly simulating it.",
+      body: "Startup runs in nine phases, each with a 30-second limit, and the process exits if one fails. If it can't log in to the live broker, it won't start at all.",
       source: tradingSource("src/lifecycle.ts"),
       file: "lifecycle.ts",
     },
@@ -203,10 +202,10 @@ export const tradingService = {
       file: "DatabaseManager.ts",
     },
     {
-      title: "Prices and orders come from different brokers",
-      body: "Angel One streams prices for free, and Zerodha takes the orders. Each sits behind an interface, and one setting sends every order to a paper account instead.",
-      source: tradingSource("src/brokers/BrokerFactory.ts"),
-      file: "BrokerFactory.ts",
+      title: "It never sells the same shares twice",
+      body: "A strategy and a stop-loss can both want out of the same stock. Only one sell can be open at a time, so the stop-loss calls the other one off, counts what it already sold and sells the rest.",
+      source: tradingSource("src/services/StopLossMonitor.ts"),
+      file: "StopLossMonitor.ts",
     },
   ],
 };
