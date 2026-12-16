@@ -1,6 +1,6 @@
 # achald.me
 
-Personal portfolio site for Achal Desai — hero, skills, experience, and projects, built with [Next.js](https://nextjs.org) (App Router), Tailwind v4, [shadcn/ui](https://ui.shadcn.com), and [Base UI](https://base-ui.com).
+Personal portfolio and resume site for Achal Desai, with a live, breakable model of [a trading backend](https://github.com/achaldesai/algo-trade-app) and [a Go interpreter](https://github.com/achaldesai/GoInterpreter) running in the browser. Built with [Next.js](https://nextjs.org) (App Router), Tailwind v4, [shadcn/ui](https://ui.shadcn.com), and [Base UI](https://base-ui.com).
 
 ## Getting started
 
@@ -13,9 +13,17 @@ Open [http://localhost:3000](http://localhost:3000) to see it.
 
 ## Content
 
-All page content — profile, skills, projects, experience — lives in a single file: [`lib/data.ts`](./lib/data.ts). Section components under `components/sections/` just render it; edit content there rather than in the components.
+All page content — profile, skills, experience, projects — lives in a single file: [`lib/data.ts`](./lib/data.ts). Section components under `components/sections/` just render it; edit content there rather than in the components. The same data feeds:
 
-`projects` is sourced from GitHub pinned repos, not the resume.
+- `/resume`, a printable resume page
+- `/resume.json`, the resume in [JSON Resume](https://jsonresume.org) format
+
+The project sections are sourced from the GitHub repos, not the resume.
+
+## Interactive parts
+
+- **Trading model** — `lib/simulator.ts` is a framework-free model of the trading service's safety rules. `components/simulator/` draws it.
+- **Interpreter** — the Go code compiled to WebAssembly, run in a Web Worker through `lib/interpreter-client.ts`. It downloads only when someone presses Run. To rebuild it (needs Go): `bash scripts/build-interpreter-wasm.sh`.
 
 ## Updating the resume
 

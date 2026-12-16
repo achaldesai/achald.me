@@ -1,40 +1,28 @@
-import { Badge } from "@/components/ui/badge";
 import { skillGroups } from "@/lib/data";
 
 export function Skills() {
   return (
-    <section id="about" className="scroll-mt-20 py-16">
-      <h2 className="text-sm font-mono uppercase tracking-wide text-muted-foreground">
-        Stack
+    <section id="skills" aria-labelledby="skills-title" className="page-width py-20 md:py-28">
+      <h2 id="skills-title" className="type-title">
+        Skills
       </h2>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <p className="mt-3 text-muted-foreground">My main stack is in bold.</p>
+      <dl className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
         {skillGroups.map((group) => (
           <div key={group.label}>
-            <h3 className="text-sm font-medium">{group.label}</h3>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {group.items.map((item) =>
-                item.core ? (
-                  <Badge
-                    key={item.name}
-                    variant="secondary"
-                    className="px-3 py-1 text-sm font-semibold"
-                  >
-                    {item.name}
-                  </Badge>
-                ) : (
-                  <Badge
-                    key={item.name}
-                    variant="outline"
-                    className="border-border/60 text-xs font-normal text-muted-foreground"
-                  >
-                    {item.name}
-                  </Badge>
-                )
-              )}
-            </div>
+            <dt className="type-small text-muted-foreground">{group.label}</dt>
+            <dd className="mt-2">
+              <ul className="grid gap-1">
+                {group.items.map((item) => (
+                  <li key={item.name} className={item.core ? "text-[1.25rem] leading-snug" : ""}>
+                    {item.core ? <strong className="font-semibold">{item.name}</strong> : item.name}
+                  </li>
+                ))}
+              </ul>
+            </dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }

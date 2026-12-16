@@ -5,24 +5,16 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-panel: var(--panel);
+  --color-panel-line: var(--panel-line);
+  --color-clear: var(--clear);
+  --color-caution: var(--caution);
+  --color-stop: var(--stop);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-anek);
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -48,83 +40,183 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Palette: a railway signal box. Pale enamel by day, deep teal at night.
+   --clear, --caution and --stop are reserved for system state, except that
+   --caution doubles as the primary button colour. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #dde6de;
+  --foreground: #0e2a2c;
+  --panel: #ecf2ec;
+  --panel-line: #d3dfd5;
+  --track: #0e2a2c;
+  --track-off: #b3c4ba;
+  --clear: #14704a;
+  --caution: #f2bd2c;
+  --stop: #b8321c;
+  --lamp-off: #a9bab0;
+  --card: var(--panel);
+  --card-foreground: var(--foreground);
+  --popover: var(--panel);
+  --popover-foreground: var(--foreground);
+  --primary: #f2bd2c;
+  --primary-foreground: #0e2a2c;
+  --secondary: #c9d6cc;
+  --secondary-foreground: #0e2a2c;
+  --muted: #cfdbd1;
+  --muted-foreground: #43605c;
+  --accent: #cfdbd1;
+  --accent-foreground: #0e2a2c;
+  --destructive: #b8321c;
+  --border: #b3c4ba;
+  --input: #68847b;
+  --ring: #0e2a2c;
+  --radius: 0.25rem;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #083338;
+  --foreground: #e9f1ea;
+  --panel: #0d3e44;
+  --panel-line: #144a50;
+  --track: #e9f1ea;
+  --track-off: #336a70;
+  --clear: #56cf94;
+  --caution: #f5c443;
+  --stop: #ff7a5c;
+  --lamp-off: #245a60;
+  --primary: #f5c443;
+  --primary-foreground: #083338;
+  --secondary: #175057;
+  --secondary-foreground: #e9f1ea;
+  --muted: #175057;
+  --muted-foreground: #a9c9c5;
+  --accent: #175057;
+  --accent-foreground: #e9f1ea;
+  --destructive: #ff7a5c;
+  --border: #25626a;
+  --input: #5f9299;
+  --ring: #e9f1ea;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* One family, Anek Latin. Its width axis separates the roles: wide for
+   headings, normal for reading, narrow for labels on the board. */
+@utility type-display {
+  font-size: clamp(2rem, 0.92rem + 5.7vw, 5.25rem);
+  font-weight: 640;
+  font-stretch: 116%;
+  line-height: 1;
+  letter-spacing: -0.022em;
+}
+@utility type-title {
+  font-size: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+  font-weight: 620;
+  font-stretch: 112%;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+@utility type-heading {
+  font-size: 1.3125rem;
+  font-weight: 620;
+  font-stretch: 106%;
+  line-height: 1.25;
+}
+@utility type-small {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+@utility type-board {
+  font-stretch: 88%;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@media print {
+  :root,
+  .dark {
+    --background: #fff;
+    --foreground: #000;
+    --panel: #fff;
+    --panel-line: #eee;
+    --track: #000;
+    --track-off: #bbb;
+    --clear: #14704a;
+    --stop: #b8321c;
+    --muted-foreground: #333;
+    --border: #999;
+  }
+  /* next-themes sets this inline, and dark would paint the page margins. */
+  html {
+    color-scheme: light !important;
+  }
+  @page {
+    margin: 11mm 14mm;
+  }
+  body {
+    font-size: 9.75pt;
+    line-height: 1.32;
+  }
+  /* Sized so /resume fits one page on both A4 and US Letter. */
+  .type-title {
+    font-size: 20pt;
+  }
+  .type-heading {
+    font-size: 12pt;
+  }
+  .type-small {
+    font-size: 9.5pt;
+  }
+  article {
+    break-inside: avoid;
   }
 }

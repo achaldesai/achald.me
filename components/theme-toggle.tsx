@@ -20,15 +20,18 @@ function useMounted() {
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useMounted();
+  // Dark is the default, so that is what the server renders.
+  const showsDark = !mounted || resolvedTheme === "dark";
 
   return (
     <Button
       variant="ghost"
-      size="icon-sm"
-      aria-label="Toggle theme"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      size="icon"
+      className="size-11"
+      aria-label={showsDark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setTheme(showsDark ? "light" : "dark")}
     >
-      {mounted && resolvedTheme === "dark" ? <Sun /> : <Moon />}
+      {showsDark ? <Sun /> : <Moon />}
     </Button>
   );
 }

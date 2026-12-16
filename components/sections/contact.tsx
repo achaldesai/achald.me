@@ -1,40 +1,46 @@
+import Link from "next/link";
+import { CopyButton } from "@/components/copy-button";
 import { profile } from "@/lib/data";
-
-const LINKS = [
-  { label: "Email", display: profile.email, href: `mailto:${profile.email}` },
-  {
-    label: "LinkedIn",
-    display: profile.linkedin.replace(/^https?:\/\//, "").replace(/\/$/, ""),
-    href: profile.linkedin,
-  },
-  {
-    label: "GitHub",
-    display: profile.github.replace(/^https?:\/\//, ""),
-    href: profile.github,
-  },
-];
 
 export function Contact() {
   return (
-    <section id="contact" className="scroll-mt-20 py-16">
-      <h2 className="text-sm font-mono uppercase tracking-wide text-muted-foreground">
-        Contact
-      </h2>
-      <ul className="mt-6 flex flex-col gap-2">
-        {LINKS.map((link) => (
-          <li key={link.label} className="flex gap-3 text-sm">
-            <span className="w-16 shrink-0 text-muted-foreground">
-              {link.label}
-            </span>
-            <a
-              href={link.href}
-              className="underline underline-offset-4 hover:text-muted-foreground"
-            >
-              {link.display}
+    <section id="contact" aria-labelledby="contact-title" className="bg-panel py-20 md:py-28">
+      <div className="page-width">
+        <h2 id="contact-title" className="type-title">
+          Hiring for a backend role? Email me.
+        </h2>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href={`mailto:${profile.email}`}
+            className="text-link text-[clamp(1.375rem,0.9rem+2.2vw,2.25rem)] leading-tight font-semibold"
+          >
+            {profile.email}
+          </a>
+          <CopyButton text={profile.email} />
+        </div>
+        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+          <li>
+            <a href={profile.linkedin} className="text-link">
+              LinkedIn
             </a>
           </li>
-        ))}
-      </ul>
+          <li>
+            <a href={profile.github} className="text-link">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <Link href="/resume" className="text-link">
+              Resume
+            </Link>
+          </li>
+          <li>
+            <a href="/resume.json" className="text-link">
+              Resume as JSON
+            </a>
+          </li>
+        </ul>
+      </div>
     </section>
   );
 }

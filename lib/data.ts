@@ -1,20 +1,28 @@
+// All page content lives here. Sections under components/sections/ only render it.
+
+export const site = {
+  url: "https://achald.me",
+  repo: "https://github.com/achaldesai/achald.me",
+};
+
 export const profile = {
   name: "Achal Desai",
   roleTarget: "Senior Backend Engineer",
   location: "Mumbai, India",
+  headline: "Achal Desai builds backends that hold up when things break.",
   positioning:
-    "Senior backend engineer with 6+ years building and scaling Node.js microservices, event-driven systems, and cloud infrastructure on AWS.",
+    "Senior backend engineer in Mumbai with 6+ years in production. I work mostly with Node.js, TypeScript, Kafka, MongoDB and AWS. Now at LTIMindtree, on services for a system that supports 2M+ agents. Before that, the only backend engineer on a SaaS platform that grew from nothing to 50,000+ users.",
   email: "achald123@gmail.com",
   linkedin: "https://linkedin.com/in/achal-desai/",
   github: "https://github.com/achaldesai",
   resumeUrl: "/Achal_Desai_Senior_Backend_Engineer.pdf",
 };
 
-// `core: true` marks the skills to emphasize — the primary stack called
+// `core: true` marks the skills to emphasize: the primary stack called
 // out in the resume positioning, not every keyword in each category.
 export const skillGroups: { label: string; items: { name: string; core?: boolean }[] }[] = [
   {
-    label: "Languages & Runtime",
+    label: "Languages",
     items: [
       { name: "TypeScript", core: true },
       { name: "Node.js", core: true },
@@ -25,43 +33,45 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
     label: "Backend",
     items: [
       { name: "Microservices", core: true },
+      { name: "REST API design", core: true },
       { name: "Express.js" },
-      { name: "REST API design" },
-      { name: "Auth & validation" },
+      { name: "Authentication and validation" },
+      { name: "Serverless Framework" },
       { name: "Jest" },
     ],
   },
   {
-    label: "Event-Driven & Messaging",
+    label: "Events and messaging",
     items: [
       { name: "Kafka", core: true },
-      { name: "Redis", core: true },
       { name: "AWS Lambda", core: true },
-      { name: "SQS" },
+      { name: "SQS", core: true },
       { name: "Confluent" },
+      { name: "Pub/sub" },
     ],
   },
   {
-    label: "Databases",
+    label: "Data",
     items: [
       { name: "MongoDB", core: true },
+      { name: "Redis", core: true },
       { name: "PostgreSQL" },
       { name: "MySQL" },
       { name: "Firebase" },
     ],
   },
   {
-    label: "Cloud & DevOps",
+    label: "Cloud and delivery",
     items: [
       { name: "AWS (EKS, API Gateway, S3, CloudWatch)", core: true },
       { name: "Docker" },
       { name: "GitLab CI/CD" },
-      { name: "IaC" },
+      { name: "Infrastructure as code" },
       { name: "Datadog" },
     ],
   },
   {
-    label: "Also",
+    label: "Ways of working",
     items: [
       { name: "Mentoring" },
       { name: "AI-assisted engineering (Claude Code, GitHub Copilot, DeepSeek)" },
@@ -69,69 +79,139 @@ export const skillGroups: { label: string; items: { name: string; core?: boolean
   },
 ];
 
-export type Project = {
-  title: string;
-  description: string;
-  stack: string[];
-  link: string | null;
-};
-
-export const projects: Project[] = [
-  {
-    title: "Algo Trade Service",
-    description:
-      "TypeScript backend for algorithmic trading with a REST API for managing stocks, trades, and portfolios, using Angel One SmartAPI for market data and order execution.",
-    stack: ["TypeScript", "Node.js", "REST API", "Docker"],
-    link: "https://github.com/achaldesai/algo-trade-app",
-  },
-  {
-    title: "GoInterpreter",
-    description:
-      "A simple interpreter written in Go, covering parsing, variable declarations, arithmetic operations, conditionals, and loop constructs.",
-    stack: ["Go"],
-    link: "https://github.com/achaldesai/GoInterpreter",
-  },
-  {
-    title: "lightBulb",
-    description:
-      "A web UI for controlling a Philips Wiz Connected smart bulb by bridging it through the Samsung SmartThings API.",
-    stack: ["HTML", "SmartThings API"],
-    link: "https://github.com/achaldesai/lightBulb",
-  },
-];
-
 export type ExperienceEntry = {
   company: string;
   title: string;
+  /** Legal employer, when it differs from the product name. */
+  employer?: string;
+  location?: string;
   start: string;
   end: string;
+  /** One line on what the job is, in plain words. */
+  summary: string;
+  /** Headline results. Every value must also appear in the resume. */
+  metrics: { value: string; label: string }[];
   bullets: string[];
 };
 
 export const experience: ExperienceEntry[] = [
   {
-    company: "LTIMindtree · Mumbai",
+    company: "LTIMindtree",
     title: "Senior Software Engineer",
+    location: "Mumbai",
     start: "Jan 2024",
     end: "Present",
+    summary: "Node.js microservices and event-driven workflows on AWS.",
+    metrics: [
+      { value: "2M+", label: "agents supported" },
+      { value: "99.9%", label: "uptime" },
+      { value: "20%", label: "lower API latency" },
+      { value: "15%", label: "less time to resolve incidents" },
+    ],
     bullets: [
-      "Architected and managed Node.js microservices for a high-concurrency system supporting 2M+ agents, ensuring 99.9% uptime through optimized API contracts and horizontal scaling.",
-      "Engineered serverless workflows using AWS Lambda, SQS, and Kafka to handle asynchronous data exchanges, improving system decoupling and fault tolerance for real-time analytics.",
-      "Reduced end-to-end API latency by 20% by optimizing MongoDB aggregation pipelines, implementing Redis caching, and refining data access patterns for high-volume operational data.",
-      "Owned the full CI/CD lifecycle using GitLab and AWS (EKS/CloudWatch), implementing automated monitoring and alerting that reduced production incident resolution time (MTTR) by 15%.",
-      "Spearheaded cross-functional collaboration between Angular frontend and backend teams to define robust RESTful schemas, enforcing strict code quality and release discipline across the microservices ecosystem.",
+      "Architected and run Node.js microservices for a high-concurrency system supporting 2M+ agents, keeping 99.9% uptime through better API contracts and horizontal scaling.",
+      "Built serverless workflows on AWS Lambda, SQS and Kafka for asynchronous data exchange, which decoupled services and made real-time analytics more fault tolerant.",
+      "Cut end-to-end API latency by 20% by optimizing MongoDB aggregation pipelines, adding Redis caching and refining how high-volume operational data is read.",
+      "Own the CI/CD lifecycle on GitLab and AWS (EKS, CloudWatch). Automated monitoring and alerting brought incident resolution time (MTTR) down by 15%.",
+      "Lead the work between the Angular frontend and backend teams to define REST schemas, and hold the line on code quality and release discipline across the services.",
     ],
   },
   {
-    company: "BharatCall (Neeks & Hanks Solutions)",
-    title: "Backend Engineer (Founding)",
+    company: "BharatCall",
+    title: "Founding Backend Engineer",
+    employer: "Neeks & Hanks Solutions",
     start: "Jul 2020",
     end: "Dec 2023",
-    bullets: [
-      "Acted as the sole backend engineer to architect, build, and scale a D2C SaaS platform from inception to 50,000+ production users, using Node.js, Express, and MongoDB.",
-      "Engineered mission-critical REST APIs and integrated third-party systems, including an in-house SMPP SMS gateway, WhatsApp Business API, Firebase in-app messaging, and major payment processors.",
-      "Accelerated product launch by developing end-to-end features, pairing high-throughput backend workflows with Angular-based dashboards for real-time e-commerce and campaign performance tracking.",
-      "Independently managed all production deployments and system reliability, implementing logging, monitoring, and automated pipelines for high availability and rapid incident resolution.",
+    summary: "A direct-to-consumer SaaS platform, taken from first design to production.",
+    metrics: [
+      { value: "0 to 50,000+", label: "production users" },
+      { value: "1", label: "backend engineer: me" },
     ],
+    bullets: [
+      "Designed, built and scaled the whole backend on Node.js, Express and MongoDB as the only backend engineer.",
+      "Built the core REST APIs and integrated an in-house SMPP SMS gateway, the WhatsApp Business API, Firebase in-app messaging and major payment processors.",
+      "Shipped features end to end, pairing high-throughput backend workflows with Angular dashboards for real-time e-commerce and campaign tracking.",
+      "Ran every production deployment, with logging, monitoring and automated pipelines for high availability and fast recovery.",
+    ],
+  },
+];
+
+// Links into the trading service are pinned to a commit so they keep pointing
+// at the code described here.
+const TRADING_REPO = "https://github.com/achaldesai/algo-trade-app";
+const tradingSource = (path: string) =>
+  `${TRADING_REPO}/blob/e57cf3e74a480d2aac81f5510cd633232d116410/${path}`;
+
+export const tradingSources = {
+  feedHealth: tradingSource("src/services/FeedHealthMonitor.ts"),
+  engine: tradingSource("src/services/TradingEngine.ts"),
+  broker: tradingSource("src/brokers/ZerodhaBroker.ts"),
+  risk: tradingSource("src/services/RiskManager.ts"),
+  stopLoss: tradingSource("src/services/StopLossMonitor.ts"),
+};
+
+// The project sections are sourced from GitHub, not the resume.
+export const tradingService = {
+  title: "The trading service",
+  repo: TRADING_REPO,
+  description:
+    "A TypeScript backend for trading Indian equities, on paper or through Zerodha. It has live prices over a WebSocket, strategies, risk limits, backtests and a dashboard. I built it on my own time, and much of it is about what happens when something goes wrong.",
+  facts: [
+    { label: "Built with", value: "TypeScript, Node.js, Express, LMDB, WebSockets, Docker" },
+    { label: "Tests", value: "396, all passing in CI" },
+  ],
+  decisions: [
+    {
+      title: "The panic button doesn't trust the broker's trade list",
+      body: "My first version reported success while closing nothing, because that list is empty after a restart in paper mode. It now closes the positions in the app's own ledger and caps each sale at what the broker says the account holds. If the broker can't say, it uses the ledger and tells you.",
+      source: tradingSource("src/services/TradingEngine.ts"),
+      file: "TradingEngine.ts",
+    },
+    {
+      title: "Each stock's stop-losses run in order",
+      body: "Prices arriving together used to race on the same stop-loss. Each stock now has its own promise queue, so its prices are handled in order, none are dropped, and one slow stock doesn't hold up the rest.",
+      source: tradingSource("src/services/StopLossMonitor.ts"),
+      file: "StopLossMonitor.ts",
+    },
+    {
+      title: "A failed startup step stops the process",
+      body: "Startup runs in nine phases, each with a 30-second limit, and the process exits if one fails. Without a broker session it still starts, but it refuses every real order instead of quietly simulating it.",
+      source: tradingSource("src/lifecycle.ts"),
+      file: "lifecycle.ts",
+    },
+    {
+      title: "Backtest signals can't see the future",
+      body: "A signal from today's close fills at tomorrow's open, with slippage and costs. Every run can be compared with putting the same money into an index fund on the same days.",
+      source: tradingSource("src/services/BacktestService.ts"),
+      file: "BacktestService.ts",
+    },
+    {
+      title: "A failed restore leaves your data in place",
+      body: "Backups use the database's own consistent snapshot instead of copying live files. A restore is prepared off to the side, and the current data is moved away, not deleted, until the swap succeeds.",
+      source: tradingSource("src/db/DatabaseManager.ts"),
+      file: "DatabaseManager.ts",
+    },
+    {
+      title: "Prices and orders come from different brokers",
+      body: "Angel One streams prices for free, and Zerodha takes the orders. Each sits behind an interface, and one setting sends every order to a paper account instead.",
+      source: tradingSource("src/brokers/BrokerFactory.ts"),
+      file: "BrokerFactory.ts",
+    },
+  ],
+};
+
+export const interpreter = {
+  title: "A language interpreter in Go",
+  repo: "https://github.com/achaldesai/GoInterpreter",
+  description:
+    "A lexer, parser and evaluator for Monkey, the language from Thorsten Ball's book Writing An Interpreter In Go. It has closures, first-class functions, arrays and hashes.",
+  demoNote: "This runs my actual Go code in your browser, compiled to WebAssembly.",
+};
+
+export const otherProjects = [
+  {
+    title: "lightBulb",
+    description: "A web page that controls a Philips WiZ smart bulb through the Samsung SmartThings API.",
+    link: "https://github.com/achaldesai/lightBulb",
   },
 ];

@@ -1,23 +1,54 @@
-import { SiteHeader } from "@/components/site-header";
+import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
-import { Hero } from "@/components/sections/hero";
-import { Skills } from "@/components/sections/skills";
-import { Projects } from "@/components/sections/projects";
-import { Experience } from "@/components/sections/experience";
+import { SiteHeader } from "@/components/site-header";
 import { Contact } from "@/components/sections/contact";
+import { Experience } from "@/components/sections/experience";
+import { Hero } from "@/components/sections/hero";
+import { Interpreter } from "@/components/sections/interpreter";
+import { LiveModel } from "@/components/sections/live-model";
+import { Skills } from "@/components/sections/skills";
+import { TradingService } from "@/components/sections/trading-service";
+import { experience, profile, site, skillGroups } from "@/lib/data";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  mainEntity: {
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: profile.roleTarget,
+    description: profile.positioning,
+    url: site.url,
+    email: `mailto:${profile.email}`,
+    address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
+    sameAs: [profile.linkedin, profile.github],
+    worksFor: { "@type": "Organization", name: experience[0].company },
+    knowsAbout: skillGroups.flatMap((group) =>
+      group.items.filter((item) => item.core).map((item) => item.name),
+    ),
+  },
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6">
+      <main id="main" className="flex-1">
         <Hero />
-        <Skills />
-        <Projects />
+        <LiveModel />
         <Experience />
+        <TradingService />
+        <Interpreter />
+        <Skills />
         <Contact />
       </main>
       <SiteFooter />
-    </div>
+    </>
   );
 }
