@@ -7,7 +7,7 @@
 set -euo pipefail
 
 REPO="https://github.com/achaldesai/GoInterpreter.git"
-COMMIT="b3a51e91177c954f90eba787661d48a7106cb1fa"
+COMMIT="9b90f10980551440e3ca35615d1ed3d31e2018cd"
 # Go fetches this exact release if a different one is installed.
 export GOTOOLCHAIN="go1.23.1"
 
