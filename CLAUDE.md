@@ -12,6 +12,7 @@ Personal portfolio site for Achal Desai (achald.me), built with Next.js (App Rou
 - Dark mode is the default theme (`next-themes`, `components/theme-provider.tsx`); light mode is an opt-in toggle in the header (`components/theme-toggle.tsx`).
 - When the resume PDF in `public/` changes, run `/sync-resume` to regenerate `profile`, `skillGroups`, and `experience` in `lib/data.ts` from it.
 - Static export (`output: "export"`), hosted on S3 + CloudFront — no server features (server actions, `next/image` optimisation, redirects or headers in `next.config.ts`). Metadata and route handlers need `dynamic = "force-static"`.
+- The one dynamic part is the visit counter: `/api/visits` (`infra/lib/visit-counter.ts`), called from `lib/visits.ts`. Deploy its `infra/` changes before the site that needs them.
 - Pushes to `main` auto-deploy site content through `.github/workflows/deploy.yml`. Changes to `infra/` (CDK) don't: run `npx cdk deploy` there by hand.
 - `infra/` is a separate npm package, excluded from the site's TypeScript and ESLint. Don't move DNS off Namecheap: email forwarding depends on it.
 - Do not add a `Co-Authored-By: Claude` trailer to commits in this repo — it's a public-facing portfolio and the user doesn't want AI authorship visible to recruiters.

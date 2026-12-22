@@ -51,6 +51,8 @@ npx cdk diff
 npx cdk deploy
 ```
 
+The visit count in the footer comes from `/api/visits`. CloudFront passes it to API Gateway and a [Lambda function](./infra/functions/visits/index.mjs), which keeps the count in DynamoDB. A browser counts once a day, remembered in its local storage, so there are no cookies and the database holds only the total. Without the API, as in `next dev`, the footer just leaves the count out.
+
 The workflow reads the stack's outputs from repository variables:
 
 | Variable | Value |

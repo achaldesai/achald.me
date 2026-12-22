@@ -1,11 +1,14 @@
 import { join } from "node:path";
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
+import { CfnOutput, Duration, Fn, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
-import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
+import { HttpOrigin, S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import * as iam from "aws-cdk-lib/aws-iam";
+import * as route53 from "aws-cdk-lib/aws-route53";
+import { CloudFrontTarget } from "aws-cdk-lib/aws-route53-targets";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
+import { VisitCounter } from "./visit-counter";
 
 export interface SiteStackProps extends StackProps {
   /** Leave out to serve the site from its CloudFront address only. */
@@ -17,7 +20,7 @@ export interface SiteStackProps extends StackProps {
 // gh api repos/achaldesai/achald.me/actions/oidc/customization/sub
 const DEPLOY_SUBJECT = "repo:achaldesai@32126805/achald.me@1331447835:ref:refs/heads/main";
 
-/** The static site: a private bucket behind CloudFront, and the role GitHub Actions deploys with. */
+/** The static site in a private bucket and its visit counter, both behind CloudFront, and the role GitHub Actions deploys with. */
 export class SiteStack extends Stack {
   constructor(scope: Construct, id: string, props: SiteStackProps = {}) {
     super(scope, id, props);
@@ -59,6 +62,15 @@ export class SiteStack extends Stack {
         responseHeadersPolicy: headers,
         functionAssociations: [{ function: rewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
+      additionalBehaviors: {
+        "/api/*": {
+          origin: new HttpOrigin(new VisitCounter(this, "Visits").apiDomain),
+          viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+          allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+          cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+          responseHeadersPolicy: headers,
+        },
+      },
       // S3 answers 403, not 404, for a missing file in a private bucket.
       errorResponses: [403, 404].map((httpStatus) => ({
         httpStatus,
@@ -74,6 +86,8 @@ export class SiteStack extends Stack {
         }),
       }),
     });
+
+    if (domainName) this.addDnsZone(domainName, distribution);
 
     const github = new iam.OidcProviderNative(this, "GitHub", {
       url: "https://token.actions.githubusercontent.com",
@@ -107,5 +121,38 @@ export class SiteStack extends Stack {
     new CfnOutput(this, "DistributionId", { value: distribution.distributionId });
     new CfnOutput(this, "DistributionDomain", { value: distribution.distributionDomainName });
     new CfnOutput(this, "DeployRoleArn", { value: deployRole.roleArn });
+  }
+
+  /** Nothing uses this zone until the domain's nameservers at Namecheap are changed to the ones it outputs. */
+  private addDnsZone(domainName: string, distribution: cloudfront.IDistribution) {
+    const zone = new route53.PublicHostedZone(this, "Zone", { zoneName: domainName });
+    // A new zone would get different nameservers, so keep this one if the stack is deleted.
+    zone.applyRemovalPolicy(RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE);
+
+    const target = route53.RecordTarget.fromAlias(new CloudFrontTarget(distribution));
+    new route53.ARecord(this, "Ipv4", { zone, target });
+    new route53.AaaaRecord(this, "Ipv6", { zone, target });
+
+    // Copied from Namecheap, which adds these itself while it hosts the DNS.
+    new route53.MxRecord(this, "Mail", {
+      zone,
+      values: [10, 10, 10, 15, 20].map((priority, i) => ({
+        priority,
+        hostName: `eforward${i + 1}.registrar-servers.com`,
+      })),
+    });
+    new route53.TxtRecord(this, "Spf", {
+      zone,
+      values: ["v=spf1 include:spf.efwd.registrar-servers.com ~all"],
+    });
+
+    // Proves to ACM that we own the domain, now and at every certificate renewal.
+    new route53.CnameRecord(this, "CertificateValidation", {
+      zone,
+      recordName: "_89b69ee121f909c03163644d334f079d",
+      domainName: "_797853140b16e7fb8598f17d4fa02bcd.wzccmgtwzk.acm-validations.aws.",
+    });
+
+    new CfnOutput(this, "NameServers", { value: Fn.join(", ", zone.hostedZoneNameServers!) });
   }
 }

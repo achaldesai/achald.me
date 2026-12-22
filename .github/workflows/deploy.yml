@@ -42,6 +42,7 @@ jobs:
         run: |
           npm ci
           npm run lint
+          npm test
           npm run build
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3

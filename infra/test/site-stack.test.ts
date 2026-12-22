@@ -9,9 +9,9 @@ const synth = (domainName?: string) =>
 
 const template = synth();
 
-const only = (type: string) => {
-  const found = Object.entries(template.findResources(type));
-  assert.equal(found.length, 1, `expected one ${type}`);
+const only = (type: string, name = "") => {
+  const found = Object.entries(template.findResources(type)).filter(([id]) => id.startsWith(name));
+  assert.equal(found.length, 1, `expected one ${name} ${type}`);
   return { id: found[0][0], properties: found[0][1].Properties };
 };
 
@@ -30,9 +30,10 @@ test("the bucket is private and survives deleting the stack, but not a failed fi
 });
 
 test("CloudFront reads the bucket through origin access control", () => {
-  template.hasResourceProperties("AWS::CloudFront::Distribution", {
-    DistributionConfig: { Origins: [Match.objectLike({ OriginAccessControlId: Match.anyValue() })] },
-  });
+  const { DefaultCacheBehavior, Origins } = only("AWS::CloudFront::Distribution").properties.DistributionConfig;
+  const origin = Origins.find((o: { Id: string }) => o.Id === DefaultCacheBehavior.TargetOriginId);
+  assert.deepEqual(origin.DomainName, { "Fn::GetAtt": [only("AWS::S3::Bucket").id, "RegionalDomainName"] });
+  assert.ok(origin.OriginAccessControlId);
 });
 
 test("pages are served compressed, over HTTPS, from edges that include India", () => {
@@ -82,7 +83,7 @@ test("responses carry the security headers", () => {
 });
 
 test("only pushes to main of this repository can assume the deploy role", () => {
-  const { properties } = only("AWS::IAM::Role");
+  const { properties } = only("AWS::IAM::Role", "DeployRole");
   const [statement, ...others] = properties.AssumeRolePolicyDocument.Statement;
   assert.equal(others.length, 0);
   assert.equal(statement.Action, "sts:AssumeRoleWithWebIdentity");
@@ -97,7 +98,7 @@ test("only pushes to main of this repository can assume the deploy role", () => 
 
 test("the deploy role can only publish files and clear this site's cache", () => {
   const bucket = { "Fn::GetAtt": [only("AWS::S3::Bucket").id, "Arn"] };
-  const { properties } = only("AWS::IAM::Policy");
+  const { properties } = only("AWS::IAM::Policy", "DeployRole");
   const [list, write, invalidate, ...others] = properties.PolicyDocument.Statement;
   assert.equal(others.length, 0);
 
@@ -111,7 +112,7 @@ test("the deploy role can only publish files and clear this site's cache", () =>
   const distribution = only("AWS::CloudFront::Distribution").id;
   assert.match(JSON.stringify(invalidate.Resource), new RegExp(`:distribution/",{"Ref":"${distribution}"}`));
 
-  assert.equal(only("AWS::IAM::Role").properties.ManagedPolicyArns, undefined);
+  assert.equal(only("AWS::IAM::Role", "DeployRole").properties.ManagedPolicyArns, undefined);
 });
 
 test("the values the deploy workflow needs are outputs", () => {
@@ -139,4 +140,92 @@ test("with a domain the distribution serves it with a DNS-validated certificate"
   withDomain.hasResourceProperties("AWS::CloudFront::Distribution", {
     DistributionConfig: { Aliases: ["achald.me"], ViewerCertificate: { SslSupportMethod: "sni-only" } },
   });
+});
+
+test("with a domain there is a DNS zone that outlives the stack", () => {
+  synth("achald.me").hasResource("AWS::Route53::HostedZone", {
+    DeletionPolicy: "RetainExceptOnCreate",
+    Properties: { Name: "achald.me." },
+  });
+  template.resourceCountIs("AWS::Route53::HostedZone", 0);
+});
+
+test("the zone sends IPv4 and IPv6 visitors to CloudFront", () => {
+  const withDomain = synth("achald.me");
+  const [distribution] = Object.keys(withDomain.findResources("AWS::CloudFront::Distribution"));
+  for (const Type of ["A", "AAAA"]) {
+    withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+      Name: "achald.me.",
+      Type,
+      AliasTarget: { DNSName: { "Fn::GetAtt": [distribution, "DomainName"] } },
+    });
+  }
+});
+
+test("the zone keeps the email and certificate records", () => {
+  const withDomain = synth("achald.me");
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "achald.me.",
+    Type: "MX",
+    ResourceRecords: [
+      "10 eforward1.registrar-servers.com",
+      "10 eforward2.registrar-servers.com",
+      "10 eforward3.registrar-servers.com",
+      "15 eforward4.registrar-servers.com",
+      "20 eforward5.registrar-servers.com",
+    ],
+  });
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "achald.me.",
+    Type: "TXT",
+    ResourceRecords: ['"v=spf1 include:spf.efwd.registrar-servers.com ~all"'],
+  });
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "_89b69ee121f909c03163644d334f079d.achald.me.",
+    Type: "CNAME",
+    ResourceRecords: ["_797853140b16e7fb8598f17d4fa02bcd.wzccmgtwzk.acm-validations.aws."],
+  });
+});
+
+test("/api requests go to the visit counter, uncached", () => {
+  const api = only("AWS::ApiGatewayV2::Api").id;
+  const { CacheBehaviors, Origins } = only("AWS::CloudFront::Distribution").properties.DistributionConfig;
+  assert.equal(CacheBehaviors.length, 1);
+  const [behavior] = CacheBehaviors;
+  assert.equal(behavior.PathPattern, "/api/*");
+  assert.equal(behavior.ViewerProtocolPolicy, "https-only");
+  // AWS's managed CachingDisabled policy.
+  assert.equal(behavior.CachePolicyId, "4135ea2d-6df8-44a3-9df3-4b5a84be39ad");
+  assert.ok(behavior.AllowedMethods.includes("POST"));
+  const origin = Origins.find((o: { Id: string }) => o.Id === behavior.TargetOriginId);
+  assert.match(JSON.stringify(origin.DomainName), new RegExp(`{"Ref":"${api}"},"\\.execute-api\\.`));
+  assert.equal(origin.CustomOriginConfig.OriginProtocolPolicy, "https-only");
+});
+
+test("the counter's API only answers GET and POST, and is rate limited", () => {
+  const routes = Object.values(template.findResources("AWS::ApiGatewayV2::Route"));
+  assert.deepEqual(routes.map((r) => r.Properties.RouteKey).sort(), ["GET /api/visits", "POST /api/visits"]);
+  assert.deepEqual(only("AWS::ApiGatewayV2::Stage").properties.DefaultRouteSettings, {
+    ThrottlingRateLimit: 5,
+    ThrottlingBurstLimit: 20,
+  });
+});
+
+test("the count survives deleting the stack, but not a failed first deploy", () => {
+  template.hasResource("AWS::DynamoDB::Table", {
+    DeletionPolicy: "RetainExceptOnCreate",
+    Properties: { BillingMode: "PAY_PER_REQUEST" },
+  });
+});
+
+test("the counter function can only read and update its own table", () => {
+  const { properties } = only("AWS::IAM::Policy", "Visits");
+  const [statement, ...others] = properties.PolicyDocument.Statement;
+  assert.equal(others.length, 0);
+  assert.deepEqual(statement.Action, ["dynamodb:GetItem", "dynamodb:UpdateItem"]);
+  assert.deepEqual([statement.Resource].flat(), [{ "Fn::GetAtt": [only("AWS::DynamoDB::Table").id, "Arn"] }]);
+});
+
+test("the counter's logs are deleted after a month", () => {
+  template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 30 });
 });
