@@ -58,7 +58,13 @@ check_redirect /resume/ /resume
 check /resume.json 200 application/json
 check /robots.txt 200
 check /sitemap.xml 200
-check /Achal_Desai_Senior_Backend_Engineer.pdf 200 application/pdf
+# The file name changes with the resume, so follow the link visitors get.
+pdf="$(curl -sS --max-time 30 --retry 2 "$base/resume" | grep -oE 'href="/[^"]+\.pdf"' | head -n 1 | cut -d '"' -f 2)"
+if [[ -n "$pdf" ]]; then
+  check "$pdf" 200 application/pdf
+else
+  fail "/resume: no link to the PDF"
+fi
 check /interpreter/monkey.wasm 200 application/wasm
 check /no-such-page 404 text/html
 

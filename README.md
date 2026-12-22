@@ -60,4 +60,7 @@ The workflow reads the stack's outputs from repository variables:
 | `DISTRIBUTION_ID` | the `DistributionId` output; deploys are skipped until it is set |
 | `SITE_URL` | the address to check after a deploy |
 
-DNS stays at Namecheap because email forwarding for the domain depends on it.
+DNS stays at Namecheap because email forwarding for the domain depends on it. Two records there matter:
+
+- The root record (`@`) is an ALIAS to the CloudFront address. A CNAME there would stop email.
+- The certificate's validation CNAME stays for good, because renewals check it.

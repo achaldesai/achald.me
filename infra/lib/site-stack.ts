@@ -26,7 +26,8 @@ export class SiteStack extends Stack {
     const bucket = new s3.Bucket(this, "Site", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
-      removalPolicy: RemovalPolicy.RETAIN,
+      // Kept if the stack is deleted, but cleaned up if the first deploy fails.
+      removalPolicy: RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE,
     });
 
     const rewrite = new cloudfront.Function(this, "Rewrite", {

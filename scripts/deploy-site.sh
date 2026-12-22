@@ -29,7 +29,8 @@ aws s3 cp out/interpreter/monkey.wasm "s3://$SITE_BUCKET/interpreter/monkey.wasm
   --content-type application/wasm --cache-control "$revalidate"
 
 aws s3 sync out "s3://$SITE_BUCKET" --delete --no-progress \
-  --exclude "_next/static/*" --exclude "*.wasm" --cache-control "$revalidate"
+  --exclude "_next/static/*" --exclude "*.wasm" --exclude "*.DS_Store" \
+  --cache-control "$revalidate"
 
 invalidation="$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
   --paths "/*" --query Invalidation.Id --output text)"

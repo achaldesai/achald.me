@@ -15,9 +15,9 @@ const only = (type: string) => {
   return { id: found[0][0], properties: found[0][1].Properties };
 };
 
-test("the bucket is private and survives deleting the stack", () => {
+test("the bucket is private and survives deleting the stack, but not a failed first deploy", () => {
   template.hasResource("AWS::S3::Bucket", {
-    DeletionPolicy: "Retain",
+    DeletionPolicy: "RetainExceptOnCreate",
     Properties: {
       PublicAccessBlockConfiguration: {
         BlockPublicAcls: true,
