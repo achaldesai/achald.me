@@ -66,6 +66,7 @@ else
   fail "/resume: no link to the PDF"
 fi
 check /interpreter/monkey.wasm 200 application/wasm
+check /api/visits 200 application/json
 check /no-such-page 404 text/html
 
 if ((failures > 0)); then

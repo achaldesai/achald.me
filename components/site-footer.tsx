@@ -1,3 +1,4 @@
+import { VisitCount } from "@/components/visit-count";
 import { profile, site } from "@/lib/data";
 
 export function SiteFooter() {
@@ -7,6 +8,7 @@ export function SiteFooter() {
         <p>
           © {new Date().getFullYear()} {profile.name}, {profile.location}
         </p>
+        <VisitCount />
         <a href={site.repo} className="text-link">
           Source code for this site
         </a>
