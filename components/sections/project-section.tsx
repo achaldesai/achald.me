@@ -1,13 +1,21 @@
 import { LinkButton } from "@/components/link-button";
-import { tradingService } from "@/lib/data";
 
-export function TradingService() {
-  const { title, description, repo, facts, decisions } = tradingService;
+type Project = {
+  title: string;
+  description: string;
+  repo: string;
+  facts: { label: string; value: string }[];
+  decisions: { title: string; body: string; source: string; file: string }[];
+};
+
+export function ProjectSection({ id, project }: { id: string; project: Project }) {
+  const { title, description, repo, facts, decisions } = project;
+  const titleId = `${id}-title`;
   return (
-    <section id="trading-service" aria-labelledby="trading-title" className="page-width py-20 md:py-28">
+    <section id={id} aria-labelledby={titleId} className="page-width py-20 md:py-28">
       <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <h2 id="trading-title" className="type-title">
+          <h2 id={titleId} className="type-title">
             {title}
           </h2>
           <p className="mt-5 max-w-[40rem] text-[1.25rem] leading-normal">{description}</p>
