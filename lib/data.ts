@@ -221,6 +221,47 @@ export const interpreter = {
   demoNote: "This runs my actual Go code in your browser, compiled to WebAssembly.",
 };
 
+const siteSource = (path: string) =>
+  `${site.repo}/blob/cddc150829f9b587659ac500e90b12bcd19459a6/${path}`;
+
+export const siteBuild = {
+  title: "How this site is built",
+  repo: site.repo,
+  description:
+    "The pages are static files in my own AWS account. The CDN, the DNS records and the visit counter's API are all defined in TypeScript with the AWS CDK, and pushing to GitHub publishes the site.",
+  facts: [
+    { label: "Built with", value: "Next.js, TypeScript, AWS CDK, GitHub Actions" },
+    { label: "Where a page comes from", value: "Route 53 → CloudFront → S3" },
+    { label: "Where the visit count comes from", value: "CloudFront → API Gateway → Lambda → DynamoDB" },
+  ],
+  decisions: [
+    {
+      title: "GitHub deploys without a stored AWS key",
+      body: "Each deploy signs in with a short-lived token, which AWS only accepts from this repository's main branch. The role it gets can publish files and clear the cache, and nothing else.",
+      source: siteSource("infra/lib/site-stack.ts"),
+      file: "site-stack.ts",
+    },
+    {
+      title: "The visit counter can't take a page down",
+      body: "DynamoDB does the adding, so visits at the same moment are all counted. A rate limit caps what a flood of requests can cost. If the counter is down, the footer leaves the number out.",
+      source: siteSource("infra/lib/visit-counter.ts"),
+      file: "visit-counter.ts",
+    },
+    {
+      title: "Old files stay up for tabs that are already open",
+      body: "New scripts are uploaded before the pages that need them, and the old ones are kept. A second script then checks the live site, from the resume PDF to the 404 page, and the run fails if anything is wrong.",
+      source: siteSource("scripts/deploy-site.sh"),
+      file: "deploy-site.sh",
+    },
+    {
+      title: "The DNS had to move before the site was fast",
+      body: "My registrar's DNS pointed to CloudFront servers in the US, even for visitors in India, so the home page's HTML took about 0.8 seconds to reach Mumbai. Route 53 picks a location near each visitor, and the same page now arrives in about 0.05 seconds.",
+      source: siteSource("infra/lib/site-stack.ts"),
+      file: "site-stack.ts",
+    },
+  ],
+};
+
 export const otherProjects = [
   {
     title: "AI coding agent",

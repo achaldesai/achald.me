@@ -6,9 +6,9 @@ import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";
 import { Interpreter } from "@/components/sections/interpreter";
 import { LiveModel } from "@/components/sections/live-model";
+import { ProjectSection } from "@/components/sections/project-section";
 import { Skills } from "@/components/sections/skills";
-import { TradingService } from "@/components/sections/trading-service";
-import { education, experience, profile, site, skillGroups } from "@/lib/data";
+import { education, experience, profile, site, siteBuild, skillGroups, tradingService } from "@/lib/data";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -44,8 +44,9 @@ export default function Home() {
         <Hero />
         <LiveModel />
         <Experience />
-        <TradingService />
+        <ProjectSection id="trading-service" project={tradingService} />
         <Interpreter />
+        <ProjectSection id="site-build" project={siteBuild} />
         <Skills />
         <Contact />
       </main>
