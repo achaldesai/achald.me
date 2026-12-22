@@ -77,7 +77,7 @@ export class SiteStack extends Stack {
         responseHttpStatus: 404,
         responsePagePath: "/404.html",
       })),
-      // DNS is at Namecheap, so the deploy waits until the validation record is added there.
+      // Validated by the CNAME in the DNS zone below. A replacement certificate would need its own record.
       ...(domainName && {
         domainNames: [domainName],
         certificate: new acm.Certificate(this, "Certificate", {
@@ -123,7 +123,7 @@ export class SiteStack extends Stack {
     new CfnOutput(this, "DeployRoleArn", { value: deployRole.roleArn });
   }
 
-  /** Nothing uses this zone until the domain's nameservers at Namecheap are changed to the ones it outputs. */
+  /** The domain's DNS. Its nameservers at Namecheap, the registrar, must match the ones this outputs. */
   private addDnsZone(domainName: string, distribution: cloudfront.IDistribution) {
     const zone = new route53.PublicHostedZone(this, "Zone", { zoneName: domainName });
     // A new zone would get different nameservers, so keep this one if the stack is deleted.
