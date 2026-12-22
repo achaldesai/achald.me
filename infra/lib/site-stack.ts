@@ -142,6 +142,8 @@ export class SiteStack extends Stack {
       ],
     });
     new route53.TxtRecord(this, "Spf", { zone, values: ["v=spf1 include:spf.improvmx.com ~all"] });
+    // The domain only receives email, so anything sent as @achald.me is fake. Set up DKIM before sending from it.
+    new route53.TxtRecord(this, "Dmarc", { zone, recordName: "_dmarc", values: ["v=DMARC1; p=reject;"] });
 
     // Proves to ACM that we own the domain, now and at every certificate renewal.
     new route53.CnameRecord(this, "CertificateValidation", {

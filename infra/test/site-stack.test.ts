@@ -181,6 +181,14 @@ test("the zone keeps the email and certificate records", () => {
   });
 });
 
+test("mail services are told to reject email sent as the domain", () => {
+  synth("achald.me").hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "_dmarc.achald.me.",
+    Type: "TXT",
+    ResourceRecords: ['"v=DMARC1; p=reject;"'],
+  });
+});
+
 test("/api requests go to the visit counter, uncached", () => {
   const api = only("AWS::ApiGatewayV2::Api").id;
   const { CacheBehaviors, Origins } = only("AWS::CloudFront::Distribution").properties.DistributionConfig;

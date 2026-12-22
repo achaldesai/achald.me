@@ -66,5 +66,6 @@ The domain is registered at Namecheap, and its nameservers point to the Route 53
 
 - The root records are aliases to CloudFront. Route 53 sends each visitor to a nearby location, which Namecheap's own ALIAS record didn't.
 - The mail records belong to [ImprovMX](https://improvmx.com), which forwards the domain's email.
+- The DMARC record tells mail services to reject email sent as `@achald.me`, because the domain only receives email. Set up DKIM before sending from it.
 - The certificate's validation CNAME stays for good, because renewals check it.
 - The zone is kept if the stack is deleted. A new one would get different nameservers, which would have to be entered at Namecheap (the `NameServers` output).
