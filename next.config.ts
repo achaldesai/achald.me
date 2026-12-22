@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Plain files in out/, hosted on S3 and CloudFront (see infra/).
+  output: "export",
 };
 
 export default nextConfig;

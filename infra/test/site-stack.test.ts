@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { App } from "aws-cdk-lib";
+import { Match, Template } from "aws-cdk-lib/assertions";
+import { SiteStack } from "../lib/site-stack";
+
+const synth = (domainName?: string) =>
+  Template.fromStack(new SiteStack(new App(), "Test", { env: { region: "us-east-1" }, domainName }));
+
+const template = synth();
+
+const only = (type: string) => {
+  const found = Object.entries(template.findResources(type));
+  assert.equal(found.length, 1, `expected one ${type}`);
+  return { id: found[0][0], properties: found[0][1].Properties };
+};
+
+test("the bucket is private and survives deleting the stack, but not a failed first deploy", () => {
+  template.hasResource("AWS::S3::Bucket", {
+    DeletionPolicy: "RetainExceptOnCreate",
+    Properties: {
+      PublicAccessBlockConfiguration: {
+        BlockPublicAcls: true,
+        BlockPublicPolicy: true,
+        IgnorePublicAcls: true,
+        RestrictPublicBuckets: true,
+      },
+    },
+  });
+});
+
+test("CloudFront reads the bucket through origin access control", () => {
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: { Origins: [Match.objectLike({ OriginAccessControlId: Match.anyValue() })] },
+  });
+});
+
+test("pages are served compressed, over HTTPS, from edges that include India", () => {
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      DefaultRootObject: "index.html",
+      HttpVersion: "http2and3",
+      PriceClass: "PriceClass_200",
+      DefaultCacheBehavior: { ViewerProtocolPolicy: "redirect-to-https", Compress: true },
+    },
+  });
+});
+
+test("missing files return the 404 page with status 404", () => {
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      CustomErrorResponses: [403, 404].map((ErrorCode) =>
+        Match.objectLike({ ErrorCode, ResponseCode: 404, ResponsePagePath: "/404.html" }),
+      ),
+    },
+  });
+});
+
+test("the URL function runs on every request", () => {
+  const { id, properties } = only("AWS::CloudFront::Function");
+  assert.equal(properties.FunctionConfig.Runtime, "cloudfront-js-2.0");
+  assert.match(properties.FunctionCode, /function handler\(event\)/);
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      DefaultCacheBehavior: {
+        FunctionAssociations: [{ EventType: "viewer-request", FunctionARN: { "Fn::GetAtt": [id, "FunctionARN"] } }],
+      },
+    },
+  });
+});
+
+test("responses carry the security headers", () => {
+  template.hasResourceProperties("AWS::CloudFront::ResponseHeadersPolicy", {
+    ResponseHeadersPolicyConfig: {
+      SecurityHeadersConfig: {
+        StrictTransportSecurity: { AccessControlMaxAgeSec: 63072000, Override: true },
+        ContentTypeOptions: { Override: true },
+        ReferrerPolicy: { ReferrerPolicy: "strict-origin-when-cross-origin", Override: true },
+      },
+    },
+  });
+});
+
+test("only pushes to main of this repository can assume the deploy role", () => {
+  const { properties } = only("AWS::IAM::Role");
+  const [statement, ...others] = properties.AssumeRolePolicyDocument.Statement;
+  assert.equal(others.length, 0);
+  assert.equal(statement.Action, "sts:AssumeRoleWithWebIdentity");
+  assert.deepEqual(statement.Condition, {
+    StringEquals: {
+      "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+      "token.actions.githubusercontent.com:sub":
+        "repo:achaldesai@32126805/achald.me@1331447835:ref:refs/heads/main",
+    },
+  });
+});
+
+test("the deploy role can only publish files and clear this site's cache", () => {
+  const bucket = { "Fn::GetAtt": [only("AWS::S3::Bucket").id, "Arn"] };
+  const { properties } = only("AWS::IAM::Policy");
+  const [list, write, invalidate, ...others] = properties.PolicyDocument.Statement;
+  assert.equal(others.length, 0);
+
+  assert.equal(list.Action, "s3:ListBucket");
+  assert.deepEqual(list.Resource, bucket);
+
+  assert.deepEqual(write.Action, ["s3:PutObject", "s3:DeleteObject"]);
+  assert.deepEqual(write.Resource, { "Fn::Join": ["", [bucket, "/*"]] });
+
+  assert.deepEqual(invalidate.Action, ["cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"]);
+  const distribution = only("AWS::CloudFront::Distribution").id;
+  assert.match(JSON.stringify(invalidate.Resource), new RegExp(`:distribution/",{"Ref":"${distribution}"}`));
+
+  assert.equal(only("AWS::IAM::Role").properties.ManagedPolicyArns, undefined);
+});
+
+test("the values the deploy workflow needs are outputs", () => {
+  assert.deepEqual(Object.keys(template.findOutputs("*")).sort(), [
+    "BucketName",
+    "DeployRoleArn",
+    "DistributionDomain",
+    "DistributionId",
+  ]);
+});
+
+test("without a domain there is no certificate or alias", () => {
+  template.resourceCountIs("AWS::CertificateManager::Certificate", 0);
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: { Aliases: Match.absent(), ViewerCertificate: Match.absent() },
+  });
+});
+
+test("with a domain the distribution serves it with a DNS-validated certificate", () => {
+  const withDomain = synth("achald.me");
+  withDomain.hasResourceProperties("AWS::CertificateManager::Certificate", {
+    DomainName: "achald.me",
+    ValidationMethod: "DNS",
+  });
+  withDomain.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: { Aliases: ["achald.me"], ViewerCertificate: { SslSupportMethod: "sni-only" } },
+  });
+});

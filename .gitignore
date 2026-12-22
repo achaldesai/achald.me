@@ -20,6 +20,10 @@
 # production
 /build
 
+# infra
+/infra/node_modules
+/infra/cdk.out
+
 # misc
 .DS_Store
 *.pem

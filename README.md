@@ -37,4 +37,30 @@ Dark mode is the default (via [`next-themes`](https://github.com/pacocoursey/nex
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com), connected via the Vercel GitHub App scoped to this repo. Pushes to `main` deploy automatically.
+The site is a static export (`next build` writes it to `out/`), hosted in a private S3 bucket behind CloudFront. The AWS setup is a [CDK](https://aws.amazon.com/cdk/) stack in [`infra/`](./infra).
+
+Pushes to `main` deploy through [GitHub Actions](./.github/workflows/deploy.yml): it builds the site, uploads it, clears the CloudFront cache and checks every public URL. It signs in to AWS with a short-lived token, so there are no stored AWS keys, and its role can only publish files and clear the cache.
+
+Changes to `infra/` are deployed by hand, with an AWS admin sign-in:
+
+```bash
+cd infra
+npm ci
+npm test
+npx cdk diff
+npx cdk deploy
+```
+
+The workflow reads the stack's outputs from repository variables:
+
+| Variable | Value |
+| --- | --- |
+| `AWS_DEPLOY_ROLE_ARN` | the `DeployRoleArn` output |
+| `SITE_BUCKET` | the `BucketName` output |
+| `DISTRIBUTION_ID` | the `DistributionId` output; deploys are skipped until it is set |
+| `SITE_URL` | the address to check after a deploy |
+
+DNS stays at Namecheap because email forwarding for the domain depends on it. Two records there matter:
+
+- The root record (`@`) is an ALIAS to the CloudFront address. A CNAME there would stop email.
+- The certificate's validation CNAME stays for good, because renewals check it.
