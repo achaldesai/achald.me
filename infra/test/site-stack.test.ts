@@ -140,3 +140,48 @@ test("with a domain the distribution serves it with a DNS-validated certificate"
     DistributionConfig: { Aliases: ["achald.me"], ViewerCertificate: { SslSupportMethod: "sni-only" } },
   });
 });
+
+test("with a domain there is a DNS zone that outlives the stack", () => {
+  synth("achald.me").hasResource("AWS::Route53::HostedZone", {
+    DeletionPolicy: "RetainExceptOnCreate",
+    Properties: { Name: "achald.me." },
+  });
+  template.resourceCountIs("AWS::Route53::HostedZone", 0);
+});
+
+test("the zone sends IPv4 and IPv6 visitors to CloudFront", () => {
+  const withDomain = synth("achald.me");
+  const [distribution] = Object.keys(withDomain.findResources("AWS::CloudFront::Distribution"));
+  for (const Type of ["A", "AAAA"]) {
+    withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+      Name: "achald.me.",
+      Type,
+      AliasTarget: { DNSName: { "Fn::GetAtt": [distribution, "DomainName"] } },
+    });
+  }
+});
+
+test("the zone keeps the email and certificate records", () => {
+  const withDomain = synth("achald.me");
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "achald.me.",
+    Type: "MX",
+    ResourceRecords: [
+      "10 eforward1.registrar-servers.com",
+      "10 eforward2.registrar-servers.com",
+      "10 eforward3.registrar-servers.com",
+      "15 eforward4.registrar-servers.com",
+      "20 eforward5.registrar-servers.com",
+    ],
+  });
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "achald.me.",
+    Type: "TXT",
+    ResourceRecords: ['"v=spf1 include:spf.efwd.registrar-servers.com ~all"'],
+  });
+  withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
+    Name: "_89b69ee121f909c03163644d334f079d.achald.me.",
+    Type: "CNAME",
+    ResourceRecords: ["_797853140b16e7fb8598f17d4fa02bcd.wzccmgtwzk.acm-validations.aws."],
+  });
+});
