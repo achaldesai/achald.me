@@ -133,18 +133,15 @@ export class SiteStack extends Stack {
     new route53.ARecord(this, "Ipv4", { zone, target });
     new route53.AaaaRecord(this, "Ipv6", { zone, target });
 
-    // Copied from Namecheap, which adds these itself while it hosts the DNS.
+    // ImprovMX forwards the domain's email.
     new route53.MxRecord(this, "Mail", {
       zone,
-      values: [10, 10, 10, 15, 20].map((priority, i) => ({
-        priority,
-        hostName: `eforward${i + 1}.registrar-servers.com`,
-      })),
+      values: [
+        { priority: 10, hostName: "mx1.improvmx.com" },
+        { priority: 20, hostName: "mx2.improvmx.com" },
+      ],
     });
-    new route53.TxtRecord(this, "Spf", {
-      zone,
-      values: ["v=spf1 include:spf.efwd.registrar-servers.com ~all"],
-    });
+    new route53.TxtRecord(this, "Spf", { zone, values: ["v=spf1 include:spf.improvmx.com ~all"] });
 
     // Proves to ACM that we own the domain, now and at every certificate renewal.
     new route53.CnameRecord(this, "CertificateValidation", {

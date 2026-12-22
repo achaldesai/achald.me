@@ -167,18 +167,12 @@ test("the zone keeps the email and certificate records", () => {
   withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
     Name: "achald.me.",
     Type: "MX",
-    ResourceRecords: [
-      "10 eforward1.registrar-servers.com",
-      "10 eforward2.registrar-servers.com",
-      "10 eforward3.registrar-servers.com",
-      "15 eforward4.registrar-servers.com",
-      "20 eforward5.registrar-servers.com",
-    ],
+    ResourceRecords: ["10 mx1.improvmx.com", "20 mx2.improvmx.com"],
   });
   withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
     Name: "achald.me.",
     Type: "TXT",
-    ResourceRecords: ['"v=spf1 include:spf.efwd.registrar-servers.com ~all"'],
+    ResourceRecords: ['"v=spf1 include:spf.improvmx.com ~all"'],
   });
   withDomain.hasResourceProperties("AWS::Route53::RecordSet", {
     Name: "_89b69ee121f909c03163644d334f079d.achald.me.",
